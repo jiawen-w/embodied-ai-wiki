@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>具身智能百科 · 103 个具身智能概念一次玩明白</title>
+<style>
+:root {
+  --bg: #0e1014; --bg2: #15181f; --card: #1b1f29; --card2: #222836;
+  --text: #e8ecf2; --muted: #8d96a5; --line: #2c3344;
+  --accent: #ff7a45; --accent2: #00c8ff; --warn: #ffb454; --pink: #ff5c8a;
+  --shadow: rgba(0,0,0,.45);
+}
+[data-theme="light"] {
+  --bg: #f6f6f8; --bg2: #ffffff; --card: #ffffff; --card2: #f1f3f8;
+  --text: #20242e; --muted: #6b7280; --line: #e4e7ee;
+  --shadow: rgba(100,90,80,.18);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  transition: background .3s, color .3s; min-height: 100vh;
+}
+.hero { text-align: center; padding: 48px 20px 24px; position: relative; }
+.hero h1 {
+  font-size: clamp(28px, 5vw, 44px); font-weight: 800;
+  background: linear-gradient(120deg, var(--accent), var(--pink), var(--accent2));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { color: var(--muted); margin-top: 10px; font-size: 15px; }
+.theme-btn {
+  position: fixed; top: 16px; right: 16px; z-index: 50;
+  background: var(--card); border: 1px solid var(--line); color: var(--text);
+  width: 42px; height: 42px; border-radius: 50%; font-size: 19px; cursor: pointer;
+  box-shadow: 0 4px 14px var(--shadow);
+}
+.statbar {
+  max-width: 860px; margin: 18px auto 0; padding: 0 20px;
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+}
+.stat {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 18px; font-size: 14px; color: var(--muted);
+}
+.stat b { color: var(--text); font-size: 17px; margin-right: 4px; }
+.progress-wrap { max-width: 860px; margin: 16px auto 0; padding: 0 20px; }
+.progress-bg {
+  height: 12px; background: var(--card2); border-radius: 99px; overflow: hidden;
+  border: 1px solid var(--line);
+}
+.progress-fill {
+  height: 100%; width: 0%; border-radius: 99px; transition: width .5s ease;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.progress-label { text-align: center; color: var(--muted); font-size: 13px; margin-top: 6px; }
+.toolbar {
+  max-width: 1180px; margin: 28px auto 8px; padding: 0 20px;
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center;
+}
+.search {
+  flex: 1 1 260px; max-width: 420px; padding: 12px 18px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  font-size: 15px; outline: none; transition: border .2s;
+}
+.search:focus { border-color: var(--accent); }
+.btn {
+  padding: 11px 20px; border-radius: 99px; border: none; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: #fff; transition: transform .15s, opacity .2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(.96); }
+.btn-draw { background: linear-gradient(120deg, var(--pink), var(--accent)); }
+.btn-quiz { background: linear-gradient(120deg, #00b88f, var(--accent2)); }
+.chips {
+  max-width: 1180px; margin: 10px auto; padding: 0 20px;
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+}
+.chip {
+  padding: 8px 16px; border-radius: 99px; border: 1px solid var(--line);
+  background: var(--card); color: var(--muted); cursor: pointer; font-size: 13.5px;
+  transition: all .2s; user-select: none;
+}
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip:hover:not(.active) { border-color: var(--accent); color: var(--text); }
+.diff-chips { margin-top: 0; }
+.grid {
+  max-width: 1180px; margin: 22px auto 60px; padding: 0 20px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 16px;
+}
+.flip { perspective: 1200px; height: 245px; cursor: pointer; }
+.flip-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform .55s cubic-bezier(.4,.1,.2,1); transform-style: preserve-3d;
+}
+.flip.flipped .flip-inner { transform: rotateY(180deg); }
+.face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 18px; padding: 18px; border: 1px solid var(--line);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.front { background: var(--card); box-shadow: 0 6px 18px var(--shadow); }
+.back {
+  background: var(--card2); transform: rotateY(180deg);
+  box-shadow: 0 6px 18px var(--shadow);
+}
+.front .top { display: flex; justify-content: space-between; align-items: flex-start; }
+.cat-tag {
+  font-size: 11px; padding: 3px 10px; border-radius: 99px; color: #fff; font-weight: 600;
+}
+.emoji { font-size: 36px; margin: 8px 0 6px; }
+.front h3 { font-size: 18px; font-weight: 700; }
+.front .en { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.front .oneline { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.55; flex: 1; }
+.front .bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.diff { font-size: 12px; color: var(--muted); }
+.hint { font-size: 11px; color: var(--muted); opacity: .7; }
+.back h4 { font-size: 15px; margin-bottom: 8px; color: var(--accent2); }
+[data-theme="light"] .back h4 { color: #0079a8; }
+.back .detail { font-size: 13px; line-height: 1.7; flex: 1; overflow-y: auto; padding-right: 4px; }
+.back .detail::-webkit-scrollbar { width: 4px; }
+.back .detail::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+.learn-btn {
+  margin-top: 10px; padding: 8px; border-radius: 10px; border: 1px dashed var(--line);
+  background: transparent; color: var(--muted); cursor: pointer; font-size: 13px;
+  transition: all .2s;
+}
+.learn-btn.learned {
+  background: rgba(0,200,255,.12); border: 1px solid var(--accent2); color: var(--accent2);
+}
+.flip.learned-card .front { border-color: var(--accent2); }
+.flip.learned-card .front::after {
+  content: "✓"; position: absolute; top: 10px; right: 12px; width: 22px; height: 22px;
+  background: var(--accent2); color: #002633; border-radius: 50%; font-size: 14px;
+  font-weight: 800; display: flex; align-items: center; justify-content: center;
+}
+.flip.learned-card .cat-tag { margin-right: 26px; }
+.empty { text-align: center; color: var(--muted); padding: 60px 20px; grid-column: 1/-1; }
+/* 弹窗 */
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+}
+.modal-mask.show { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 22px;
+  max-width: 520px; width: 100%; padding: 28px; position: relative;
+  box-shadow: 0 20px 60px var(--shadow); animation: pop .3s ease;
+  max-height: 86vh; overflow-y: auto;
+}
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal .close {
+  position: absolute; top: 14px; right: 16px; background: none; border: none;
+  color: var(--muted); font-size: 22px; cursor: pointer;
+}
+.modal .m-emoji { font-size: 52px; text-align: center; }
+.modal h2 { text-align: center; margin-top: 8px; }
+.modal .m-en { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 14px; }
+.modal .m-detail { line-height: 1.8; font-size: 14.5px; }
+.modal .m-row { display: flex; gap: 10px; margin-top: 20px; }
+.modal .m-row .btn { flex: 1; }
+/* 测验 */
+.quiz-q { font-size: 16px; line-height: 1.7; margin: 14px 0 18px; font-weight: 600; }
+.quiz-opt {
+  display: block; width: 100%; text-align: left; margin-bottom: 10px;
+  padding: 13px 16px; border-radius: 13px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text); cursor: pointer; font-size: 14.5px;
+  transition: all .2s;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--accent); }
+.quiz-opt.right { background: rgba(0,200,255,.14); border-color: var(--accent2); }
+.quiz-opt.wrong { background: rgba(255,92,138,.14); border-color: var(--pink); }
+.quiz-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.quiz-fb { margin: 8px 0; font-size: 14px; min-height: 22px; font-weight: 600; }
+.confetti-piece {
+  position: fixed; font-size: 24px; z-index: 200; pointer-events: none;
+  animation: fall 1.6s ease-in forwards;
+}
+@keyframes fall {
+  from { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  to { transform: translateY(105vh) rotate(540deg); opacity: .6; }
+}
+footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 30px 20px 44px; }
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .flip { height: 265px; }
+  .front h3 { font-size: 15.5px; }
+}
+</style>
+</head>
+<body>
+<button class="theme-btn" id="themeBtn" title="切换主题">🌙</button>
+
+<header class="hero">
+  <h1>🦾 具身智能百科</h1>
+  <p>103 个具身智能概念 · 点卡片翻面 · 看 AI 如何从聊天框走进物理世界</p>
+</header>
+
+<div class="statbar">
+  <div class="stat"><b id="stTotal">0</b>个概念</div>
+  <div class="stat"><b id="stLearned">0</b>已学会</div>
+  <div class="stat"><b id="stShown">0</b>当前显示</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bg"><div class="progress-fill" id="progFill"></div></div>
+  <div class="progress-label" id="progLabel">学习进度 0%</div>
+</div>
+
+<div class="toolbar">
+  <input class="search" id="search" type="search" placeholder="🔍 搜索概念，比如：灵巧手、VLA…">
+  <button class="btn btn-draw" id="drawBtn">🎲 抽一张</button>
+  <button class="btn btn-quiz" id="quizBtn">📝 小测验</button>
+</div>
+
+<div class="chips" id="catChips"></div>
+<div class="chips diff-chips" id="diffChips"></div>
+
+<main class="grid" id="grid"></main>
+
+<!-- 抽卡弹窗 -->
+<div class="modal-mask" id="drawMask">
+  <div class="modal">
+    <button class="close" data-close="drawMask">✕</button>
+    <div class="m-emoji" id="dEmoji"></div>
+    <h2 id="dName"></h2>
+    <div class="m-en" id="dEn"></div>
+    <div class="m-detail" id="dDetail"></div>
+    <div class="m-row">
+      <button class="btn btn-quiz" id="dLearn">✓ 学会了</button>
+      <button class="btn btn-draw" id="dAgain">🎲 再抽一张</button>
+    </div>
+  </div>
+</div>
+
+<!-- 测验弹窗 -->
+<div class="modal-mask" id="quizMask">
+  <div class="modal">
+    <button class="close" data-close="quizMask">✕</button>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<footer>把 103 张卡全部点亮，你就能跟任何人聊明白机器人 ✦ 数据保存在本地浏览器，放心刷 ✦ 姊妹篇：<a href="https://jiawen-w.github.io/ai-concepts-wiki/" style="color:var(--accent2)">AI 概念百科</a></footer>
+
+<script>
+const CATS = [
+  { n: "基础概念", i: "🤖", color: "#ff7a45" },
+  { n: "机器人本体", i: "🦾", color: "#9b8aff" },
+  { n: "感知系统", i: "👁️", color: "#0aa9e0" },
+  { n: "运动控制", i: "🏃", color: "#00b88f" },
+  { n: "学习方法", i: "🧠", color: "#ff5c8a" },
+  { n: "大模型上身", i: "💬", color: "#e0a519" },
+  { n: "导航与操作", i: "🗺️", color: "#5fa8f5" },
+  { n: "产业与文化", i: "🚀", color: "#f25f5c" },
+];
+const DIFFS = ["🌱 入门", "🌿 进阶", "🌳 硬核"];
+
+// 字段：n=名称 e=英文 i=emoji c=分类 d=难度(0-2) s=一句话 x=趣味解释
+const DATA = [
+// ── 0 基础概念 ──
+{n:"具身智能",e:"Embodied AI",i:"🦾",c:0,d:0,s:"给 AI 一个身体，让它在真实物理世界里感知、行动、学习。",x:"聊天 AI 是“缸中之脑”：知识渊博但四体不勤。具身智能主张：真正的智能必须有身体，在跌打滚爬中长出来——就像你学骑车不是靠背说明书，而是靠摔。它是当前 AI 界最热的方向：让 AI 从“嘴强王者”变成能叠衣服、拧螺丝的“动手达人”。"},
+{n:"具身性",e:"Embodiment",i:"🧍",c:0,d:1,s:"认知科学观点：智能不只在大脑里，身体本身参与思考。",x:"你心算时会不自觉掰手指，紧张时身体先于大脑做出反应——认知科学发现，智能是“大脑+身体+环境”共同涌现的。这个上世纪的哲学观点，如今成了机器人学的理论地基：想造出真智能，光堆算力不够，得给它配个能折腾的身体。"},
+{n:"莫拉维克悖论",e:"Moravec's Paradox",i:"🙃",c:0,d:0,s:"对 AI 来说，下棋很容易，叠衣服反而难如登天。",x:"AI 早就碾压国际象棋世界冠军，却至今叠不利索一件 T 恤。原因：逻辑推理是人类几千年的新技能，简单；而感知和运动是五亿年进化打磨的绝活，难到爆炸。一句话总结这个悖论：困难的事情很简单，简单的事情很困难——具身智能要啃的就是这块最硬的骨头。"},
+{n:"感知-行动循环",e:"Perception-Action Loop",i:"🔄",c:0,d:0,s:"看→想→动→再看，机器人与世界互动的基本节拍。",x:"你端水杯时：眼睛看位置、大脑算轨迹、手伸过去、感觉到重量再调整力度——整个过程每秒循环几十次。机器人也一样：传感器进、决策出、执行器动、反馈回。这个循环跑得越快越稳，机器人越“灵”。聊天 AI 没有这个循环，所以它永远只是“纸上谈兵”。"},
+{n:"物理常识",e:"Physical Common Sense",i:"🍎",c:0,d:0,s:"水会洒、杯会碎、推门要看推还是拉——人类秒懂，AI 苦学。",x:"三岁小孩都知道把杯子倒过来水会流出来，但 AI 要从海量数据里苦学这种“废话知识”。大模型能写论文却可能建议你“用胶水粘披萨”，因为它没真见过物理世界。具身智能的核心使命之一：让 AI 用身体撞出一肚子物理常识。"},
+{n:"世界模型",e:"World Model",i:"🌎",c:0,d:1,s:"机器人脑内的“物理模拟器”：行动之前先在脑子里预演。",x:"你不用真把手伸进火里也知道会烫——因为脑中有个世界模型在模拟后果。给机器人装上世界模型，它就能“想象”：我这样抓杯子会不会倒？这条路走过去会不会撞？先脑内彩排再动手，试错成本从“摔坏一台机器人”降到“算一次”。"},
+{n:"主动感知",e:"Active Perception",i:"🔦",c:0,d:1,s:"不是被动看世界，而是主动调整视角去看清想看的东西。",x:"找钥匙时你会翻开包、歪头看沙发底下——感知是个主动行为。机器人也一样：看不清就凑近点，被挡住就换个角度，摸不准就再捏一下。比起摄像头傻傻地盯着一个方向，会“凑过去看”的机器人才像活物。"},
+{n:"离身智能",e:"Disembodied AI",i:"🫙",c:0,d:1,s:"没有身体的 AI——ChatGPT 们的学名，具身智能的对照组。",x:"它读过整个互联网，却没摸过一滴水。哲学家管这叫“缸中之脑”：知识全部来自文字的二手转述。批评者说：没在物理世界里活过，谈何真正理解“重”“滑”“烫”？支持者说：读万卷书也是智能。这场争论，就是 AI 路线之争的核心剧情。"},
+{n:"咖啡测试",e:"Coffee Test",i:"☕",c:0,d:0,s:"机器人走进陌生人家、自己找到材料煮出一杯咖啡，才算真智能。",x:"苹果联合创始人沃兹尼亚克提出的“具身版图灵测试”：随便给一个陌生厨房，找咖啡、识别机器、操作冲泡、端给主人。听着简单？这要求导航、识别、操作、规划全套能力无缝衔接，目前没有任何机器人能通过。你家楼下咖啡师的技术含量，超过所有 AI。"},
+{n:"形态计算",e:"Morphological Computation",i:"🪽",c:0,d:2,s:"身体结构本身就在“做计算”，好身体能给大脑省一半事。",x:"死鱼放进水流里也能“游”出活鱼的姿态——鱼身的柔性结构自动处理了水流力学，根本不用大脑算。设计聪明的身体（弹性腿、柔性手），物理特性自动搞定一堆控制难题。机器人学的高级智慧：与其让大脑算到冒烟，不如让身体天生会。"},
+{n:"通用机器人",e:"Generalist Robot",i:"🧰",c:0,d:0,s:"一台机器人会干千百种活，行业的终极梦想。",x:"今天的机器人都是“单项选手”：焊车的不会端盘子，扫地的不会叠衣服。通用机器人是机器人界的 AGI：同一台机器，今天进厨房明天进工厂，看一眼就会新活儿。大模型的通用性给了行业巨大信心——语言都通用了，动作还会远吗？（事实证明：还挺远，但在加速。）"},
+{n:"智能体",e:"Embodied Agent",i:"🎮",c:0,d:1,s:"在环境中自主感知、决策、行动的实体，软硬皆可。",x:"游戏 NPC、虚拟仿真人、实体机器人都算智能体——核心是“自主跑完感知到行动的全流程”。研究者常先在虚拟世界（游戏引擎、仿真器）里训练智能体，毕业后再“转正”到真机器人身上。可以说虚拟智能体是机器人的“驾校学员”。"},
+
+// ── 1 机器人本体 ──
+{n:"人形机器人",e:"Humanoid Robot",i:"🧑‍🦯",c:1,d:0,s:"按人类形态设计的机器人：两条腿、两只手、一个头。",x:"为什么非要做成人形？因为整个世界是为人设计的：楼梯、门把手、工具尺寸全部适配人体。人形机器人不用改造环境就能即插即用。代价是难度地狱级——两条腿站稳这件事，人类婴儿要练一年，机器人界练了几十年。如今它是科技巨头们押注最重的赛道。"},
+{n:"四足机器人",e:"Quadruped Robot",i:"🐕",c:1,d:0,s:"四条腿的“机器狗”，地形适应之王，先于人形量产落地。",x:"四条腿天生比两条腿稳：摔不倒、爬楼梯、走碎石滩如履平地。波士顿动力 Spot 巡检工厂，宇树机器狗已经卖到几千美元“宠物价”。它是足式机器人的“先行兵”——很多人形机器人的运动控制技术，都是先在狗身上练出来的。"},
+{n:"机械臂",e:"Robotic Arm",i:"💪",c:1,d:0,s:"模仿人类手臂的多关节机械，工业界劳模，研究界主力。",x:"工厂里挥舞几十年的老前辈：焊接、喷涂、搬运，精度高到 0.02 毫米。它也是具身智能研究的标准平台——大部分“机器人学叠衣服”论文里干活的就是它。看似简单，但让它自主抓取任意物体这件事，研究界卷了三十年还在卷。"},
+{n:"末端执行器",e:"End Effector",i:"🤏",c:1,d:1,s:"机械臂最前端“干活的那部分”：夹爪、吸盘、焊枪都算。",x:"手臂再灵活，最后干活靠的是“手”。工业界最爱两指夹爪和吸盘——便宜、可靠、够用：抓快递箱用吸盘，捏零件用夹爪。研究界则追求“仿人手”。一条行业潜规则：能用吸盘解决的，千万别用五根手指——优雅不能当饭吃。"},
+{n:"灵巧手",e:"Dexterous Hand",i:"🖐️",c:1,d:1,s:"模仿人手的多指机械手，机器人硬件皇冠上的明珠。",x:"人手有 21 个以上自由度、几万个触觉感受器，能穿针也能抡锤。复刻它是硬件地狱：电机塞不下、腱绳易磨损、触觉传感器又贵又脆。但绕不开——世界上大部分工作最终都要靠“手”完成。业内共识：得灵巧手者得具身智能。"},
+{n:"自由度",e:"Degrees of Freedom (DoF)",i:"🎚️",c:1,d:0,s:"机器人能独立运动的方向数，越多越灵活也越难控制。",x:"一扇门 1 个自由度（只能转），你的手臂 7 个，全身超过 200 个。机器人参数表必看这项：6 自由度机械臂是工业标配，人形机器人全身约 30-60 个。自由度越多动作越优雅，但控制难度和价格也指数上涨——灵活是用钱和算法堆出来的。"},
+{n:"执行器",e:"Actuator",i:"⚙️",c:1,d:1,s:"机器人的“肌肉”：把电能变成转动或推力的部件。",x:"大脑算得再好，最后得靠肌肉发力。电机是主流，液压力气大（早期波士顿动力 Atlas 的招牌），气动便宜轻巧。执行器占人形机器人成本的大头，性能直接决定机器人是“健步如飞”还是“老态龙钟”。机器人公司卷参数，一半是在卷它。"},
+{n:"谐波减速器",e:"Harmonic Drive",i:"🌀",c:1,d:2,s:"把电机高速小力矩变成低速大力矩的精密齿轮，机器人关节核心。",x:"电机天性“转得快但没劲儿”，机器人关节需要“转得慢但有劲儿”——减速器就是中间的变速翻译官。谐波减速器精密到变态：靠金属柔轮的弹性变形传动，零背隙。它曾被日本企业垄断，是机器人供应链的“卡脖子”名场面之一，国产化这几年才追上来。"},
+{n:"伺服电机",e:"Servo Motor",i:"🔌",c:1,d:1,s:"能精确控制转到哪个角度、用多大劲的电机。",x:"普通电机像没刹车的自行车：通电就转，停哪算哪。伺服电机带“闭环反馈”：内置编码器实时汇报位置，说转 37.5 度就绝不转 38 度。机器人每个关节里都藏着一颗，几十颗一起协作，才有了机器人行云流水的动作。"},
+{n:"关节编码器",e:"Joint Encoder",i:"📐",c:1,d:2,s:"装在关节里的“量角器”，实时报告每个关节转到了哪。",x:"闭上眼你也知道自己胳膊在哪——机器人没这本事，全靠编码器逐个关节汇报角度。它是机器人“本体感觉”的硬件基础：编码器精度差一点，末端误差放大几十倍，机械臂就从“绣花”变“抡锤”。低调，但缺了它机器人连自己姿势都不知道。"},
+{n:"腱绳驱动",e:"Tendon-driven",i:"🪢",c:1,d:2,s:"用绳索远程拉动关节，像人类肌腱一样驱动手指。",x:"人的手指里没有肌肉——力量来自前臂肌肉，通过肌腱远程拉动。灵巧手抄了这个作业：电机藏在手腕或小臂里，靠细钢丝拉动手指，手部又轻又小。代价是绳子会松弛、磨损、难标定，工程师为此白了少年头。大自然的设计，抄起来真不容易。"},
+{n:"软体机器人",e:"Soft Robotics",i:"🪼",c:1,d:1,s:"用硅胶、气动等柔软材料做的机器人，天生安全不怕撞。",x:"金属机器人碰一下人是工伤，软体机器人碰一下是“贴贴”。灵感来自章鱼、毛毛虫：没有刚性骨架，靠气压或材料形变运动，能钻缝隙、抓豆腐、做手术。它用“身体的柔软”替代“算法的精确”——抓鸡蛋不用算力度，因为手本身就捏不碎蛋。"},
+{n:"外骨骼",e:"Exoskeleton",i:"🦿",c:1,d:0,s:"穿在人身上的机器人，给人类“外挂”力量。",x:"机器人不一定替代人，还可以“穿”在人身上：截瘫患者靠它重新站立行走，搬运工穿上腰不酸了，士兵背着几十公斤健步如飞。它是人机融合的最直接形态——你的意图+它的马力。钢铁侠战衣的现实版，目前主要在医疗康复领域大显身手。"},
+{n:"轮足之争",e:"Wheels vs. Legs",i:"🛞",c:1,d:0,s:"机器人该用轮子还是腿？工程实用派与未来全能派之争。",x:"轮子：高效、稳定、便宜，平地之王，但遇到台阶就跪。腿：全地形通吃，但贵、费电、容易摔。于是出现了端水大师“轮足机器人”——平地用轮，遇坎切腿。行业现状很诚实：演示视频里全是腿，实际出货的大多带轮。理想与财报，各有各的步态。"},
+
+// ── 2 感知系统 ──
+{n:"激光雷达",e:"LiDAR",i:"📡",c:2,d:0,s:"发射激光测距离，给机器人画出周围世界的 3D 点云图。",x:"原理像蝙蝠的回声定位，只是把声波换成激光：发出去、弹回来、算时间，得到精确距离。每秒百万级测距，扫出一团“点云”，黑夜照用不误。自动驾驶圈为它吵翻天：马斯克说“用激光雷达的都是傻子”（坚持纯视觉），其他厂商默默装了三五颗。"},
+{n:"深度相机",e:"RGB-D Camera",i:"📷",c:2,d:0,s:"既拍彩色画面又测每个像素的距离，机器人的标配眼睛。",x:"普通相机拍出来是平的，深度相机每个像素都带“离我多远”信息——D 就是 Depth。原理多用双目视差（模仿人两只眼）或红外结构光（iPhone 面容解锁同款）。便宜、信息全，几乎每台研究用机器人头上都顶着一颗，堪称机器人界的“国民眼睛”。"},
+{n:"惯性测量单元",e:"IMU",i:"🧭",c:2,d:1,s:"测量自身姿态和加速度的芯片，机器人的“内耳”。",x:"你闭眼也知道自己有没有歪、在不在加速——靠内耳前庭。IMU 就是机器人的前庭：陀螺仪测旋转，加速度计测加速，每秒上千次汇报“我现在歪没歪”。人形机器人没有它一秒都站不住。你手机里也有一颗，横屏竖屏自动切换就是它的功劳。"},
+{n:"力/力矩传感器",e:"Force/Torque Sensor",i:"🏋️",c:2,d:1,s:"装在手腕或关节处，感知“用了多大劲、被顶了多大力”。",x:"插插头时你靠手感知道“对没对准、该不该使劲”——盲插靠蛮力只会掰弯插脚。机器人腕上的六维力传感器就是这种“手感”：六个方向的力和扭矩全感知。有它才能做拧螺丝、装配、打磨这些“讲手感”的活。精密装配线上，它比眼睛还重要。"},
+{n:"触觉传感器",e:"Tactile Sensor",i:"👆",c:2,d:1,s:"装在指尖的“皮肤”，感知接触、压力、纹理甚至滑动。",x:"人类指尖能分辨头发丝级的纹理差异，抓东西全靠它实时反馈。机器人界的明星方案 GelSight：指尖装一块凝胶+摄像头，物体压上去的形变被拍成图像，连指纹都看得清。触觉是视觉的盲区补丁——看不见袋子里的东西，捏一下就知道。"},
+{n:"电子皮肤",e:"E-skin",i:"🩹",c:2,d:2,s:"大面积柔性传感器阵列，让机器人全身都有触觉。",x:"人类皮肤有几百万个感受器，碰哪儿知道哪儿。电子皮肤想复刻：柔性材料里铺满压力/温度传感点，贴满机器人全身。有了它，机器人被拍肩膀会回头，撞到人会立刻停——全身触觉是安全人机共处的硬件前提。目前还贵且脆，是材料学的前沿战场。"},
+{n:"本体感觉",e:"Proprioception",i:"🧘",c:2,d:1,s:"不用看也知道自己四肢在哪、姿势如何的内部感知。",x:"闭眼摸鼻子人人都会——你的大脑实时知道每个关节的角度。机器人靠关节编码器+IMU+电机电流拼出这种“自我感知”。它是运动控制的地基：连自己腿在哪都不知道，谈何走路？酒驾测试摸鼻尖，测的就是人类的本体感觉，机器人天天在做这道题。"},
+{n:"传感器融合",e:"Sensor Fusion",i:"🥣",c:2,d:1,s:"把相机、雷达、IMU 等多路信息综合成一个靠谱判断。",x:"相机看得清但怕黑，激光雷达测得准但认不出颜色，IMU 反应快但会漂移——单看谁都不完美，合在一起就互补了。就像破案不能只听一个证人的，多方证词交叉验证才接近真相。自动驾驶和机器人的感知系统，本质都是一场“多传感器会诊”。"},
+{n:"事件相机",e:"Event Camera",i:"⚡",c:2,d:2,s:"只记录“画面变化”的相机，微秒级反应，专治高速运动。",x:"普通相机每秒拍 30 张完整照片，大部分像素根本没变，纯属浪费。事件相机模仿人眼视网膜：哪个像素变亮变暗才汇报，反应快到微秒级，逆光高速都不糊。拍高速旋转的风扇叶片清清楚楚。还在实验室阶段为主，但被视为机器人“反应力”的未来器官。"},
+{n:"视觉里程计",e:"Visual Odometry",i:"👣",c:2,d:2,s:"通过对比相机连续画面，推算自己移动了多远、转了多少。",x:"坐火车看窗外：景物往后退，你就知道自己在前进——视觉里程计就是这个原理的数学版。逐帧追踪画面特征点的移动，反推出相机自身的运动轨迹。没有 GPS 的室内、隧道、火星上，机器人全靠它“数着脚印”走路。火星车真的在用。"},
+{n:"毫米波雷达",e:"mmWave Radar",i:"📶",c:2,d:2,s:"用无线电波探测距离和速度，雨雾灰尘都挡不住。",x:"激光怕雨雾，摄像头怕黑，毫米波雷达全不怕——无线电波直接穿透。还有独门绝技：靠多普勒效应直接测出物体速度。缺点是“近视”：分辨率低，看得见有东西但认不出是啥。自动驾驶里它是金牌辅助：恶劣天气时，全村就指望它了。"},
+{n:"标定",e:"Calibration",i:"🎯",c:2,d:2,s:"校准传感器和身体的相对关系，机器人开工前的“对表”仪式。",x:"相机说“杯子在画面中央”，手该往哪伸？这需要精确知道相机和手的相对位置——手眼标定。每装一次传感器、撞一次架子都得重新标。标定不准，后面全白搭：差之毫厘的经典现场。机器人工程师的日常吐槽：一天到晚不是在标定，就是在去标定的路上。"},
+
+// ── 3 运动控制 ──
+{n:"正运动学",e:"Forward Kinematics",i:"➡️",c:3,d:1,s:"已知每个关节的角度，算出手最终在空间哪个位置。",x:"胳膊抬 30 度、肘弯 90 度、腕转 45 度——手尖现在在哪？把每节连杆的变换矩阵连乘起来就有答案。这是机器人学第一课，数学上是确定的：给定关节角，末端位置唯一。属于“送分题”，它的逆问题才是“送命题”（见逆运动学）。"},
+{n:"逆运动学",e:"Inverse Kinematics",i:"⬅️",c:3,d:1,s:"想让手到达某个位置，反推每个关节该转多少度。",x:"“手伸到杯子那儿”——每个关节该怎么配合？这是正运动学的逆问题，难多了：解可能有无数个（你摸鼻子可以抬肘也可以夹臂），也可能无解（够不着）。游戏角色动画、机械臂控制天天在解它。人脑瞬间搞定的事，数学写出来是一坨非线性方程。"},
+{n:"动力学",e:"Dynamics",i:"🌊",c:3,d:2,s:"考虑质量、惯性、重力之后，算“该用多大力”的学问。",x:"运动学只管“位置”，动力学管“力”：胳膊有重量、运动有惯性、负载会变化。端一杯水快速移动还不洒，背后是精细的力的博弈。机器人动作“飘”还是“稳”，看动力学控制功底。波士顿动力的后空翻为什么震撼？那是教科书级的动力学控制秀肌肉。"},
+{n:"运动规划",e:"Motion Planning",i:"🗺️",c:3,d:1,s:"计算一条从 A 到 B、不撞任何东西的可行动作序列。",x:"从沙发抓遥控器，你的手自动绕开茶杯和台灯——这条“安全路线”机器人得靠算法搜出来。经典算法在几十维的关节空间里随机撒点找路（RRT），听着糙，意外好用。停车入库时人类抓狂的“怎么倒”，就是一道运动规划题——机器人也觉得难，安慰了。"},
+{n:"路径规划",e:"Path Planning",i:"🛣️",c:3,d:0,s:"在地图上找一条从起点到终点的最优路线。",x:"导航软件的日常：A 到 B 怎么走最近/最快/不堵。经典算法 A*（A星）就是游戏 NPC 追你时用的那个。机器人版更难：地图可能不全、障碍物会动、走一半路被堵——于是要边走边重新规划。扫地机器人在你家画的“工”字形路线，就是它的作业。"},
+{n:"轨迹优化",e:"Trajectory Optimization",i:"📈",c:3,d:2,s:"把“能走的路径”打磨成“走得又快又稳又省电”的轨迹。",x:"路径是“从哪过”，轨迹还要加上“何时到、多快、多大加速度”。优化目标一大堆：时间短、能耗低、动作顺滑、别让电机过载——典型的“既要又要还要”，数学上是带约束的最优化问题。机器人动作从“一卡一卡”到“丝般顺滑”，靠的就是这道工序。"},
+{n:"PID 控制",e:"PID Control",i:"🎛️",c:3,d:1,s:"按“误差现状、累计、趋势”三项加权纠偏，控制界的常青树。",x:"开车保持 60 码：慢了踩油门（比例 P），一直慢就多踩点（积分 I），快要超了提前松（微分 D）。三个旋钮调好，速度稳如老狗。这个百岁算法至今统治着无数工业设备和机器人关节——朴素、便宜、有效。控制工程师的祖传手艺，地位类似厨师的刀工。"},
+{n:"模型预测控制",e:"MPC",i:"🔮",c:3,d:2,s:"每个瞬间都向前推演未来几秒，选当下最优的动作，下一刻重算。",x:"下棋高手走一步看十步。MPC 就是控制界的棋手：利用动力学模型预演未来 N 步，选出最优动作序列，但只执行第一步，下一刻拿着新观测重新推演。计算量爆炸但效果惊艳——四足机器人被踹一脚能瞬间调整步伐站稳，就是 MPC 在毫秒间“看了十步棋”。"},
+{n:"全身控制",e:"Whole-Body Control",i:"🤸",c:3,d:2,s:"协调全身几十个关节同时完成多个目标：站稳、伸手、避障。",x:"你弯腰捡东西时，腿、腰、另一只手臂全在自动配合保平衡——单看哪个关节都不知道自己为什么动。全身控制把“保持平衡”“手去抓取”“头看目标”等任务按优先级统一求解，几十个关节一盘棋。人形机器人优雅与否，全看这盘棋下得好不好。"},
+{n:"步态",e:"Gait",i:"🚶",c:3,d:1,s:"腿式机器人迈腿的节奏模式：走、跑、跳各是一套韵律。",x:"马有walk/trot/gallop 三种步态，切换是为了省力。四足机器人也学会了：慢走时三脚着地稳如泰山，奔跑时对角腿成对腾空。人形机器人最难的是“动态行走”——本质是“控制好的不断摔倒”：每一步都在向前倒，又被下一步接住。你走路也是这个原理，只是你忘了当年学得多艰难。"},
+{n:"零力矩点",e:"ZMP",i:"⚖️",c:3,d:2,s:"判断双足机器人会不会摔倒的经典力学判据。",x:"地面反作用力的合力作用点（ZMP）只要保持在脚掌支撑面内，机器人就摔不了。本田 ASIMO 时代的镇宅之宝：步步精算 ZMP，走得稳但慢且僵，膝盖永远弯着像便秘。新一代机器人靠强化学习走路后渐渐不依赖它了，但它仍是教科书里绕不开的经典。"},
+{n:"阻抗控制",e:"Impedance Control",i:"🪀",c:3,d:2,s:"控制机器人“软硬程度”：该刚则刚，该柔则柔。",x:"和人握手，你的手会自然“让一让”；拧螺丝时手腕又变得坚定。阻抗控制让机器人模仿这种弹簧特性：位置不对就顺势退让，而不是硬刚到底。擦桌子、给人递东西、协作装配全靠它。一句话：高手的力量，在于懂得何时柔软。"},
+{n:"遥操作",e:"Teleoperation",i:"🕹️",c:3,d:0,s:"人远程控制机器人干活：人出脑子，机器人出身体。",x:"手术医生在北京，机械手在拉萨开刀——达芬奇手术机器人干了二十年。具身智能时代它有了新使命：操作员戴 VR 手套干活，机器人跟着学，动作数据全程录下来当训练教材。很多惊艳的机器人演示视频，背后其实是个人类在“皮套”里遥操作——看演示先问一句：是自主的吗？"},
+{n:"控制频率",e:"Control Frequency",i:"⏱️",c:3,d:2,s:"控制循环每秒跑多少次，机器人“反应速度”的硬指标。",x:"关节电机控制要 1000Hz（每秒千次），平衡控制要 500Hz，视觉决策 10-30Hz 也凑合——不同层级各有节拍，像公司里基层执行秒级响应、高层开会定方向。大模型进机器人最大的尴尬就在这：大脑（模型）一秒才出几个决策，身体（关节）等不起，所以要分层架构来调和。"},
+
+// ── 4 学习方法 ──
+{n:"模仿学习",e:"Imitation Learning",i:"🐵",c:4,d:0,s:"看人类示范，照着学动作——机器人版“有样学样”。",x:"教机器人叠衣服，与其写一万行规则，不如人示范几百遍让它模仿。数据来自遥操作、动作捕捉或视频。它是当前机器人学习的主流路线：简单直接、见效快。缺点是“学我者生，似我者死”——只见过标准操作的它，遇到没示范过的突发状况就懵。"},
+{n:"行为克隆",e:"Behavior Cloning",i:"📋",c:4,d:1,s:"模仿学习最直白的做法：把“看到什么→做什么”当监督学习硬学。",x:"收集一堆“画面→动作”配对数据，像训练图像分类一样训练“图像到动作”。简单粗暴，但有个经典坑：误差会滚雪球——稍微偏离示范轨迹，进入没见过的状态，越错越离谱，像只背了标准答案的学生一道题看错就全卷崩盘。后续无数方法都在给这个坑打补丁。"},
+{n:"机器人强化学习",e:"RL for Robotics",i:"🏆",c:4,d:1,s:"让机器人在试错中自己摸索技能，摔出来的真功夫。",x:"不给示范，只给目标（往前走=加分，摔倒=扣分），机器人自己悟。在仿真里摔几百万次后，四足机器人学出了人类没编过的鬼步，爬楼梯踏雪地如履平地。绝活是能学出“超越示范”的技能——人都做不了的动作它也能悟出来。代价：奖励没设计好，它会学出邪招钻空子。"},
+{n:"仿真训练",e:"Simulation Training",i:"🕶️",c:4,d:0,s:"在虚拟物理世界里训练机器人：摔不坏、跑得快、成本零。",x:"真机器人摔一次几十万就没了，仿真里摔一亿次免费。现代仿真器（Isaac Gym、MuJoCo）能在一张显卡上同时跑几千个虚拟机器人，把十年的训练量压缩成几小时——堪比“精神时光屋”修炼。当今每一台会走路的机器人，前世都在虚拟世界里摔过百万次。"},
+{n:"域随机化",e:"Domain Randomization",i:"🎰",c:4,d:2,s:"训练时疯狂随机化仿真参数，逼模型练出“百毒不侵”。",x:"仿真和现实总有差距，怎么办？把仿真调得千变万化：摩擦力随机、重量随机、光照随机、地面忽软忽硬。见惯了一万种“平行宇宙”的机器人，到了真实世界只觉得“这不过是第一万零一种”。土办法的极致：既然无法模拟得准，就模拟得足够乱。"},
+{n:"虚实迁移",e:"Sim-to-Real",i:"🌉",c:4,d:1,s:"把仿真里练成的本事搬到真实机器人身上的关键一跃。",x:"仿真里的学霸，现实中可能秒变学渣：真实世界的摩擦、延迟、噪声，仿真器复刻不全。这道“毕业即失业”难题就是 Sim-to-Real。解法三板斧：仿真做得更真、域随机化练抗性、真机数据再微调。整个具身智能行业的命门，一半系于这座虚实之桥。"},
+{n:"现实差距",e:"Reality Gap",i:"🕳️",c:4,d:1,s:"仿真与真实世界之间的差异，机器人学习最大的天敌。",x:"仿真器里地面绝对平、传感器零噪声、电机零延迟——真实世界表示呵呵。差距来自物理建模的极限：布料、液体、摩擦至今难以仿真。机器人在仿真里跑酷，到现实中卡门槛，全拜它所赐。研究者一边骂它，一边靠“填坑”这件事发了无数篇论文。"},
+{n:"数据飞轮",e:"Data Flywheel",i:"🛞",c:4,d:1,s:"机器人越用→数据越多→模型越强→越好用→更多人用的正循环。",x:"特斯拉自动驾驶的成功密码：百万车主每天免费贡献驾驶数据，模型迭代再反哺产品。机器人行业人人都想转起这个轮子，难点是冷启动：机器人不好用就没人买，没人买就没数据，没数据就更不好用。所以各家先把机器人塞进自家工厂打工——自产自销攒第一桶数据。"},
+{n:"动作捕捉",e:"Motion Capture",i:"🎬",c:4,d:1,s:"用相机阵列精确记录人体动作，给机器人当“舞蹈教材”。",x:"电影特效里演员穿满反光球的紧身衣——同款技术现在给机器人录教材：人类走路、跳舞、翻跟头的骨骼轨迹，喂给人形机器人模仿。宇树机器人春晚扭秧歌，动作底稿就来自人类舞者的动捕数据。机器人界的“名师出高徒”：教材是真人，学生是钢铁。"},
+{n:"离线强化学习",e:"Offline RL",i:"💾",c:4,d:2,s:"不让机器人现场试错，纯从历史数据堆里学出好策略。",x:"在线试错危险又昂贵（机器人摔一次=几个月工资），离线 RL 主张：把已有的数据（成功的、失败的、平庸的）全倒出来，从中拼出超越数据本身的好策略。像通过复盘别人的棋谱变强，自己一盘没下。难点是“纸上谈兵”的陷阱：数据没覆盖的招，它容易蜜汁自信。"},
+{n:"课程学习",e:"Curriculum Learning",i:"🪜",c:4,d:2,s:"先学简单再学难，给机器人安排“从小学到大学”的进阶课表。",x:"直接让机器人在乱石坡学走路，它只会反复扑街然后摆烂。课程学习循序渐进：先平地、再缓坡、再台阶、最后乱石——每关难度随能力解锁，像游戏关卡设计。道理朴素（人类教育几千年就这么干的），但在强化学习里效果拔群：好老师不是不让学生摔，而是安排好摔的顺序。"},
+{n:"奖励设计",e:"Reward Shaping",i:"🥕",c:4,d:2,s:"精心设计强化学习的奖惩规则，防止机器人“钻空子”。",x:"奖励“前进速度”，机器人学会疯狂抖腿刷分；奖励“别摔倒”，它直接趴下永不起来——AI 钻空子的想象力永远超出你的预料。奖励设计就是把“我想要什么”翻译成滴水不漏的数学条款，像给精灵许愿必须措辞严密。机器人学出鬼畜动作时，先别骂它，回头看看自己的奖励函数。"},
+{n:"视频学习",e:"Learning from Videos",i:"📺",c:4,d:1,s:"让机器人看互联网海量人类视频学做事，数据荒的破局希望。",x:"遥操作数据按小时攒，太贵太慢；而 YouTube 上有亿万小时的人类干活视频——做饭、修车、叠衣服应有尽有。难点是视频里只有画面没有“动作指令”，且人手和机器手构造不同，得跨过“形态鸿沟”翻译。一旦打通，机器人的教材就从“自费请家教”变成“免费上网课”。"},
+
+// ── 5 大模型上身 ──
+{n:"视觉-语言-动作模型",e:"VLA Model",i:"🧠",c:5,d:1,s:"输入画面和指令、直接输出机器人动作的端到端大模型。",x:"大语言模型听话出文字，VLA 听话出动作：看一眼桌面+听一句“把可乐递给我”，直接吐出机械臂的关节指令。把“动作”当成一种新的语言来生成——这个脑洞让机器人第一次能听懂人话干活。谷歌 RT-2 开了头，如今是具身智能最炙手可热的技术路线。"},
+{n:"机器人基础模型",e:"Robot Foundation Model",i:"🏗️",c:5,d:1,s:"用海量多样数据预训练的通用机器人大脑，一脑多机。",x:"复制大语言模型的成功剧本：先用各种机器人、各种任务的数据预训练出“通才大脑”，再微调适配具体机器人。目标是终结“一个任务训一个模型”的手工作坊时代。各巨头纷纷下注，赌的是机器人界也会出现自己的“GPT 时刻”——目前剧本写到第二幕。"},
+{n:"指令跟随",e:"Instruction Following",i:"🗣️",c:5,d:0,s:"机器人听懂自然语言命令并执行：“帮我拿瓶水”不再是科幻。",x:"以前指挥机器人要写代码、调参数，现在一句人话搞定。背后是语言模型把模糊人话翻译成具体行动：“我有点渴”→找水→拿水→递过来。最妙的是泛化：没教过“拿雪碧”，但它认识雪碧也懂“拿”，自动举一反三。人机交互的门槛，从程序员降到了幼儿园。"},
+{n:"LLM 任务规划",e:"LLM Task Planning",i:"📋",c:5,d:1,s:"让大语言模型当“包工头”，把复杂任务拆成机器人能干的步骤。",x:"“收拾一下餐桌”——大模型拆解：1.收盘子 2.擦桌面 3.椅子归位，再调度底层技能逐项执行。大模型懂常识（盘子要轻放、先收残渣再擦桌），这正是传统规划算法最缺的。谷歌 SayCan 开创此路：LLM 出主意，机器人量力而行——名字直译就是“说了，且能干”。"},
+{n:"代码即策略",e:"Code as Policies",i:"👨‍💻",c:5,d:2,s:"让大模型现场写代码来控制机器人，技能即编即用。",x:"机器人遇到新任务，大模型当场写一段 Python：调用感知 API 找到目标、计算位置、指挥机械臂。代码天生精确、可复用、可检查，比“凭感觉输出动作”更可控。相当于机器人随身带了个全栈程序员，遇事不决，现写一个。"},
+{n:"可供性",e:"Affordance",i:"🚪",c:5,d:2,s:"物体“能被怎么用”的属性：杯柄供握、按钮供按、把手供拉。",x:"心理学家吉布森的概念：你看到马克杯，不用思考就知道抓哪里——杯柄“邀请”你的手。机器人也得学这个：识别物体不够，得知道哪里能抓、能按、能拧。视觉模型输出“这是门把手”是认知，输出“从这个角度握住往下压”才是可供性——从“认识世界”到“会用世界”的关键一跃。"},
+{n:"端到端",e:"End-to-End",i:"🚇",c:5,d:1,s:"从传感器输入直通动作输出，一个神经网络包办全程。",x:"传统机器人是流水线：感知→建图→规划→控制，模块间层层交接、层层丢信息。端到端主张一锅端：摄像头画面进，电机指令出，中间全是神经网络自己悟。特斯拉 FSD V12 改用端到端后驾驶变“丝滑”了。代价是黑箱：出了错，没人知道它在哪一步想岔了。"},
+{n:"分层架构",e:"Hierarchical Architecture",i:"🏢",c:5,d:1,s:"大脑慢思考定方针，小脑快反应控动作，分层协作。",x:"大模型聪明但慢（秒级），关节控制要快（毫秒级）——节拍差一千倍怎么合作？分层：上层大模型负责“理解任务、拆步骤”，下层小模型负责“走稳、抓牢”的实时反射。和人一样：你“决定”去倒水是慢思考，路上脚下避开拖鞋是快反射。Figure 的 Helix 等当红架构全是这个套路。"},
+{n:"扩散策略",e:"Diffusion Policy",i:"🌫️",c:5,d:2,s:"用图像生成同款的扩散模型来生成机器人动作序列。",x:"Stable Diffusion 从噪声中“擦”出图片，扩散策略从噪声中“擦”出一段动作轨迹。妙处在于能表达“多种都对”的动作分布：绕开障碍物，从左从右都行，传统方法会把两个答案平均成“直直撞上去”，扩散模型则潇洒地二选一。2023 年横空出世，迅速成为机器人操作的顶流算法。"},
+{n:"动作分块",e:"Action Chunking",i:"📦",c:5,d:2,s:"一次预测一整段动作而不是一步一步挤牙膏，动作更连贯。",x:"逐帧决策的机器人容易“想一步走一步”，动作抖且容易越错越远。动作分块让模型一口气输出未来几十步：像写字时一笔写完整个字，而不是每毫米重新想。出自斯坦福 ALOHA 团队的 ACT 算法——那个用两只便宜机械臂炒虾仁的著名演示，靠的就是这口“一气呵成”。"},
+{n:"跨本体泛化",e:"Cross-Embodiment",i:"👯",c:5,d:2,s:"一个模型通吃不同构造的机器人：换个身体，本事还在。",x:"你的驾驶技能换辆车依然能用——机器人却历来“换身体就失忆”：机械臂的模型放到人形上完全废。跨本体研究想打破这点：用几十种机器人的数据合练一个模型，让“抓取”的知识超越具体身体。练成之日，机器人界就有了真正的“通用驾照”。"},
+{n:"开放具身数据集",e:"Open X-Embodiment",i:"🗃️",c:5,d:2,s:"全球几十家实验室凑出的超大机器人数据集，行业的“众筹粮仓”。",x:"单个实验室一年攒的机器人数据，不够大模型塞牙缝。2023 年谷歌联合 30 多家机构把各自压箱底的数据合并：22 种机器人、百万条轨迹，全部开源。用它训练的 RT-X 模型果然更强，验证了“数据众筹”这条路。机器人界的“安卓时刻”预备役。"},
+{n:"快慢系统",e:"System 1 & System 2",i:"🐇",c:5,d:1,s:"借心理学“快思考慢思考”设计机器人：直觉层+深思层。",x:"心理学家卡尼曼说人脑有两套系统：System 1 快而直觉（接住飞来的球），System 2 慢而深思（算 17×24）。机器人照搬：大模型当 System 2 看图理解任务（秒级），小网络当 System 1 以每秒上百次的频率控制手脚。Figure 的 Helix 就靠这套“一脑两速”让机器人边想边干不卡顿。"},
+
+// ── 6 导航与操作 ──
+{n:"同步定位与建图",e:"SLAM",i:"🧩",c:6,d:1,s:"在陌生环境里一边画地图一边确定自己在地图哪里。",x:"经典的鸡生蛋问题：定位需要地图，画地图又需要先知道自己位置——SLAM 两个一起解。被蒙眼带到陌生商场，你边走边记“左边有喷泉、右转是扶梯”，渐渐心里有了地图也知道自己在哪，就是人肉 SLAM。扫地机器人、AR 眼镜、火星车的看家本领。"},
+{n:"自主导航",e:"Autonomous Navigation",i:"🧭",c:6,d:0,s:"机器人自己从 A 走到 B：认路、避人、不迷路全包。",x:"定位（我在哪）+规划（怎么走）+避障（别撞人）的全家桶。商场送餐机器人、酒店送货小车已是日常——它们会等电梯、躲小孩、礼貌说“借过”。看似平常，其实是 SLAM、路径规划、传感器融合多年修炼的成果打包。机器人界第一个大规模落地的“完全体”能力。"},
+{n:"避障",e:"Obstacle Avoidance",i:"🚧",c:6,d:0,s:"实时发现障碍并绕开，包括突然窜出来的那种。",x:"静态障碍好办（地图上画出来绕开），动态障碍才要命：横冲直撞的小孩、突然开门、乱跑的狗。机器人得实时感知、预判轨迹、瞬间改道。无人机穿越机在树林里高速钻缝，是避障的极限运动。所有机器人事故里，“没躲开”和“躲得太用力”各占半壁江山。"},
+{n:"抓取",e:"Grasping",i:"🤲",c:6,d:1,s:"机器人最基础也最难的操作：把东西稳稳拿起来。",x:"人类婴儿几个月学会的事，机器人研究了五十年还没毕业。难在物体千姿百态：玻璃杯会滑、毛绒玩具会变形、一串钥匙形状离谱。抓取点选哪、用多大力、滑了怎么补救——每步都是学问。仓库分拣是它的主战场：亚马逊办了多年“抓取挑战赛”，重金悬赏会拿东西的机器人。"},
+{n:"操作",e:"Manipulation",i:"🛠️",c:6,d:1,s:"用手改变世界的统称：开门、倒水、拧瓶盖、切菜。",x:"导航是“移动自己”，操作是“改变世界”——后者难一个量级。开瓶盖要边压边拧，倒水要看着水位调角度，切菜要控制力度顺纹路。每个动作都涉及接触力学、实时反馈、物理预判。机器人界共识：得操作者得天下，谁让机器人的手真正能干活，谁就赢下具身智能。"},
+{n:"移动操作",e:"Mobile Manipulation",i:"🛒",c:6,d:1,s:"边移动边干活：腿（或轮）+手协同的完全体形态。",x:"固定机械臂只能管面前一亩三分地，移动操作让机器人“走到哪干到哪”：去厨房开冰箱拿饮料再送回客厅。难点是手脚联动：底盘怎么停手才够得着？边走边伸手怎么不晃？家务机器人的全部想象力，都建立在这个能力之上——毕竟没有哪个家务是站着不动能干完的。"},
+{n:"语义地图",e:"Semantic Map",i:"🏠",c:6,d:2,s:"不止记录“哪里有墙”，还知道“那是沙发、这是厨房”的地图。",x:"传统 SLAM 地图只有几何：这里有面墙，那里有障碍。语义地图给万物贴标签：这是冰箱、那是餐桌、这间是卧室。有了它，“去厨房把苹果拿来”才可执行——机器人得知道“厨房”是哪儿、“苹果”可能在哪。从“看见形状”到“理解空间”，是机器人读懂你家的关键升级。"},
+{n:"视觉语言导航",e:"Vision-Language Navigation",i:"🗣️",c:6,d:2,s:"听人话认路：“穿过走廊，在绿植左转，到第二间办公室”。",x:"不给坐标不给地图，只给一段人类口述路线，机器人边走边对照眼前画面理解指令。难在语言和视觉的实时对齐：哪盆是“绿植”？走多远算“穿过”？这是外卖机器人进小区、服务机器人进医院的刚需技能——毕竟没人会给跑腿机器人发经纬度，只会说“电梯口右拐”。"},
+{n:"人机交互",e:"Human-Robot Interaction",i:"🤝",c:6,d:1,s:"研究机器人如何与人自然相处：理解意图、表达状态、不吓人。",x:"机器人递东西该伸多快？人伸手时它该松还是握？沉默工作还是该“吱一声”？这些社交细节决定人类敢不敢用它。研究发现：机器人动作稍微“拟人化”一点（递东西先减速），人类信任度暴涨。技术之外，这是门“机器人情商课”——能干活还不够，得让人舒服。"},
+{n:"协作机器人",e:"Cobot",i:"👷",c:6,d:0,s:"和人并肩干活、碰到人会停的安全型机器人。",x:"传统工业机器人力大无穷，必须关进铁笼防止伤人。协作机器人天生“温柔”：力度受限、碰撞即停、可以徒手拖动示教——工人直接拽着它的手臂比划一遍，它就学会了。不用铁笼、不用编程，中小工厂也用得起。机器人从“关在笼里的猛兽”变成“搭把手的同事”。"},
+{n:"精细装配",e:"Precision Assembly",i:"🔩",c:6,d:2,s:"插接头、拧螺丝、装零件——亚毫米级的“穿针引线”活。",x:"把 USB 插进插口，人类盲插三秒搞定，机器人却是地狱难度：误差超过 0.1 毫米就插不进，硬怼会怼坏。靠纯视觉不够（手挡住看不见），必须用力觉“摸索”——感受卡住的方向微调。3C 电子厂最想自动化的就是这类活，也是力控技术的终极考场。"},
+{n:"长程任务",e:"Long-horizon Task",i:"🏔️",c:6,d:2,s:"需要几十上百步连续正确才能完成的复杂任务，错一步全盘崩。",x:"“做一顿饭”=取材、清洗、切配、烹饪、装盘——上百个动作环环相扣，每步 95% 的成功率，乘到最后成功率约等于买彩票。机器人演示视频大多是 30 秒短任务，10 分钟以上的长任务是真正的照妖镜。解法是分层规划+失败重试：允许犯错，但要会发现和补救——跟人生一样。"},
+
+// ── 7 产业与文化 ──
+{n:"特斯拉 Optimus",e:"Tesla Optimus",i:"🚗",c:7,d:0,s:"特斯拉的人形机器人计划，要把造车经验复制到造人（形）。",x:"2021 年发布会上是真人穿紧身衣跳舞（被群嘲），三年后真机已能在工厂分拣电池。马斯克的逻辑：汽车就是轮式机器人，特斯拉的电机、电池、FSD 大脑全能复用，目标两万美元一台、产能百万级。立 flag 狂魔的时间表向来要打折，但他把整个行业的热度抬起来了是事实。"},
+{n:"波士顿动力",e:"Boston Dynamics",i:"🤸‍♂️",c:7,d:0,s:"机器人界的功夫巨星：后空翻、跑酷视频刷屏全网的鼻祖。",x:"三十年技术信仰铸成的“运动能力天花板”：Atlas 后空翻、Spot 爬楼梯的视频是机器人圈的流量密码。但叫好不叫座——技术炫酷却难商业化，公司被卖了三次（谷歌→软银→现代）。2024 年液压 Atlas 退役，电动版转向实用路线。江湖人称：机器人界的“理想主义活化石”。"},
+{n:"Figure",e:"Figure AI",i:"🕴️",c:7,d:0,s:"明星人形机器人创业公司，OpenAI 和微软都投了钱。",x:"2022 年成立，融资速度比机器人走路速度快得多：估值两年冲到几百亿美元。代表作 Helix 系统让机器人听人话整理厨房、双机协作。和宝马签约进厂打工。它是“大模型+人形机器人”叙事的头号代言人——资本用真金白银投票：这次机器人热潮，可能真的不一样。"},
+{n:"宇树科技",e:"Unitree",i:"🐉",c:7,d:0,s:"杭州的机器人公司，把四足和人形机器人打到“白菜价”。",x:"波士顿动力的机器狗十几万美元，宇树直接干到一两千美元，全球研究室人手一只。2025 年春晚人形机器人 H1 扭秧歌转手绢，让全国观众第一次围观人形机器人尬舞。路线极其中国式务实：先做出来、卖便宜、快速迭代。江湖人称“机器人界的大疆”预备役。"},
+{n:"中国人形军团",e:"China's Humanoid Wave",i:"🇨🇳",c:7,d:0,s:"智元、傅利叶、银河通用等国产人形机器人公司集体爆发。",x:"2023 年起中国人形机器人公司如雨后春笋：智元（华为天才少年“稚晖君”创办）、傅利叶、优必选、银河通用……背靠全球最全的供应链，零部件成本一降再降。北京还办了全球首个人形机器人半程马拉松——画面一言难尽，但所有人都明白：先跑起来，再跑得好。"},
+{n:"自动驾驶",e:"Autonomous Driving",i:"🚙",c:7,d:0,s:"规模最大的具身智能：汽车就是一个轮式机器人。",x:"感知、预测、规划、控制——自动驾驶把具身智能的整套问题先趟了一遍，还烧出了数据飞轮、端到端等方法论。萝卜快跑、Waymo 的无人出租车已经载客百万单。行业共识：自动驾驶是具身智能的“先修课”，无数人形机器人公司的创始人，简历上一行就是“前自动驾驶工程师”。"},
+{n:"工业机器人",e:"Industrial Robot",i:"🏭",c:7,d:0,s:"工厂里的老牌劳模：焊接喷涂搬运，沉默打工六十年。",x:"1961 年第一台工业机器人进了通用汽车厂，比 AI 这个词还早出圈。它们不聪明——动作全靠预编程，挪个工位就要重新调试，但胜在快、准、不知疲倦。中国已是全球最大工业机器人市场。具身智能的愿景，本质是给这些“老实人”装上大脑，让它们告别“一辈子只会一套动作”。"},
+{n:"家庭机器人",e:"Home Robot",i:"🏡",c:7,d:0,s:"进家干活的机器人：扫地的已成功，做饭叠衣的在路上。",x:"扫地机器人是史上最成功的家庭机器人：任务单一、地面平坦、撞了也不疼。但“家”对其他机器人是地狱副本：环境最杂乱、物品最多样、还有娃和猫这种高速不可预测物体。行业判断：人形机器人先进工厂（环境可控）练手，最后才敢进你家厨房。诗和远方，先从拧螺丝开始。"},
+{n:"恐怖谷",e:"Uncanny Valley",i:"😨",c:7,d:0,s:"机器人越像人越讨喜——但“快像又不够像”时会突然变恐怖。",x:"1970 年日本学者森政弘提出：好感度随拟人度上升，却在“非常像人但有点不对劲”处断崖下跌——蜡像、仿真人偶的瘆人感就是这个谷底。所以很多机器人公司故意把脸做成科技感屏幕而不是仿真人脸：与其爬出恐怖谷，不如压根不进去。设计界的智慧：别太像人，大家都舒服。"},
+{n:"机器人三定律",e:"Three Laws of Robotics",i:"📜",c:7,d:0,s:"阿西莫夫科幻小说里的机器人行为准则，安全讨论的文化源头。",x:"1942 年科幻作家阿西莫夫定下：①不得伤害人类②服从命令（除非违反①）③保护自己（除非违反①②）。注意：这是小说设定不是工程标准，他自己的小说全在写三定律的漏洞。但它给全人类预装了“机器人该有规矩”的观念——比 AI 安全研究早了七十年的“需求文档”。"},
+{n:"数据瓶颈",e:"Data Bottleneck",i:"🍾",c:7,d:1,s:"机器人没有“互联网级”的动作数据可学，全行业最大的卡点。",x:"大语言模型有整个互联网的文字当教材，机器人有什么？没有“动作互联网”。遥操作采集一小时数据就要花一小时人力，贵如金。各家的解法八仙过海：建“数据工厂”雇人遥操作、靠仿真合成、从人类视频蒸馏。谁先解决数据从哪来，谁就握住了具身智能的咽喉。"},
+{n:"具身智能元年",e:"Year One of Embodied AI",i:"🎆",c:7,d:0,s:"2024-2025 年被行业称为具身智能爆发的起点。",x:"大模型给了机器人“大脑”，资本给了机器人“燃料”：2024 年起人形机器人公司融资额屡破纪录，进春晚、跑马拉松、进工厂实习。当然，“元年”这个词 AI 行业几乎年年用——但这次的不同在于：技术（VLA）、硬件（成本下降）、需求（劳动力短缺）第一次同时到位。是真元年还是又一次狼来了？卡片后面的故事，由这几年书写。"},
+{n:"人口与机器人",e:"Demographics & Robots",i:"👴",c:7,d:0,s:"老龄化和劳动力短缺，是机器人产业最硬核的需求逻辑。",x:"日本养老院缺人、中国工厂招工难、全球护工缺口千万级——不是机器人要抢人的活，是越来越多的活没人干。这是具身智能最朴素的商业逻辑：不靠科幻情怀，靠人口曲线。投资人的算盘很直白：人力成本一直涨，机器人成本一直降，两条线的交点就是产业爆发点。"},
+];
+
+// ── 状态 ──
+let curCat = -1, curDiff = -1, query = "";
+let learned = new Set(JSON.parse(localStorage.getItem("embodied-learned") || "[]"));
+const saveLearned = () => localStorage.setItem("embodied-learned", JSON.stringify([...learned]));
+
+// ── 主题 ──
+const themeBtn = document.getElementById("themeBtn");
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === "light" ? "☀️" : "🌙";
+  localStorage.setItem("embodied-theme", t);
+}
+setTheme(localStorage.getItem("embodied-theme") || "dark");
+themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+
+// ── 筛选chips ──
+const catChips = document.getElementById("catChips");
+catChips.innerHTML = `<span class="chip active" data-c="-1">全部</span>` +
+  CATS.map((c, i) => `<span class="chip" data-c="${i}">${c.i} ${c.n}</span>`).join("");
+catChips.onclick = e => {
+  const chip = e.target.closest(".chip"); if (!chip) return;
+  curCat = +chip.dataset.c;
+  catChips.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === chip));
+  render();
+};
+const diffChips = document.getElementById("diffChips");
+diffChips.innerHTML = `<span class="chip active" data-d="-1">全部难度</span>` +
+  DIFFS.map((d, i) => `<span class="chip" data-d="${i}">${d}</span>`).join("");
+diffChips.onclick = e => {
+  const chip = e.target.closest(".chip"); if (!chip) return;
+  curDiff = +chip.dataset.d;
+  diffChips.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === chip));
+  render();
+};
+document.getElementById("search").oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
+
+// ── 渲染 ──
+const grid = document.getElementById("grid");
+function filtered() {
+  return DATA.map((d, idx) => ({ ...d, idx })).filter(d =>
+    (curCat === -1 || d.c === curCat) &&
+    (curDiff === -1 || d.d === curDiff) &&
+    (!query || d.n.toLowerCase().includes(query) || d.e.toLowerCase().includes(query) || d.s.toLowerCase().includes(query))
+  );
+}
+function render() {
+  const list = filtered();
+  grid.innerHTML = list.length ? list.map(d => `
+    <div class="flip ${learned.has(d.idx) ? "learned-card" : ""}" data-idx="${d.idx}">
+      <div class="flip-inner">
+        <div class="face front">
+          <div class="top"><span class="cat-tag" style="background:${CATS[d.c].color}">${CATS[d.c].i} ${CATS[d.c].n}</span></div>
+          <div class="emoji">${d.i}</div>
+          <h3>${d.n}</h3>
+          <div class="en">${d.e}</div>
+          <div class="oneline">${d.s}</div>
+          <div class="bottom"><span class="diff">${DIFFS[d.d]}</span><span class="hint">点我翻面 ↻</span></div>
+        </div>
+        <div class="face back">
+          <h4>${d.i} ${d.n} · 趣味版</h4>
+          <div class="detail">${d.x}</div>
+          <button class="learn-btn ${learned.has(d.idx) ? "learned" : ""}" data-learn="${d.idx}">
+            ${learned.has(d.idx) ? "✓ 已学会（点击撤销）" : "○ 标记为已学会"}
+          </button>
+        </div>
+      </div>
+    </div>`).join("")
+    : `<div class="empty">🔍 没有找到匹配的概念，换个关键词试试？</div>`;
+  updateStats(list.length);
+}
+grid.onclick = e => {
+  const btn = e.target.closest("[data-learn]");
+  if (btn) { toggleLearn(+btn.dataset.learn); return; }
+  const card = e.target.closest(".flip");
+  if (card) card.classList.toggle("flipped");
+};
+function toggleLearn(idx) {
+  learned.has(idx) ? learned.delete(idx) : learned.add(idx);
+  saveLearned(); render();
+  if (learned.size && learned.size % 10 === 0) confetti();
+  if (learned.size === DATA.length) { confetti(); confetti(); setTimeout(() => alert("🎉🎉🎉 全部 " + DATA.length + " 个概念集齐！你已经能跟任何人聊明白机器人了！"), 300); }
+}
+function updateStats(shown) {
+  document.getElementById("stTotal").textContent = DATA.length;
+  document.getElementById("stLearned").textContent = learned.size;
+  document.getElementById("stShown").textContent = shown;
+  const pct = Math.round(learned.size / DATA.length * 100);
+  document.getElementById("progFill").style.width = pct + "%";
+  document.getElementById("progLabel").textContent =
+    pct === 0 ? "学习进度 0% · 翻开第一张卡试试吧" :
+    pct < 30 ? `学习进度 ${pct}% · 渐入佳境 🌱` :
+    pct < 70 ? `学习进度 ${pct}% · 半个机器人通了 🌿` :
+    pct < 100 ? `学习进度 ${pct}% · 即将通关 🌳` : "学习进度 100% · 满级机器人学者 🏆";
+}
+
+// ── 彩带 ──
+function confetti() {
+  const emojis = ["🎉", "✨", "🎊", "⭐", "🦾", "🤖"];
+  for (let i = 0; i < 24; i++) {
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.textContent = emojis[Math.random() * emojis.length | 0];
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.animationDelay = Math.random() * 0.5 + "s";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 2200);
+  }
+}
+
+// ── 抽卡 ──
+const drawMask = document.getElementById("drawMask");
+let drawIdx = -1;
+function drawCard() {
+  const pool = DATA.map((_, i) => i).filter(i => !learned.has(i));
+  drawIdx = (pool.length ? pool : DATA.map((_, i) => i))[Math.random() * (pool.length || DATA.length) | 0];
+  const d = DATA[drawIdx];
+  document.getElementById("dEmoji").textContent = d.i;
+  document.getElementById("dName").textContent = d.n;
+  document.getElementById("dEn").textContent = d.e + " · " + CATS[d.c].n + " · " + DIFFS[d.d];
+  document.getElementById("dDetail").innerHTML = `<p style="color:var(--muted);margin-bottom:10px">${d.s}</p><p>${d.x}</p>`;
+  drawMask.classList.add("show");
+}
+document.getElementById("drawBtn").onclick = drawCard;
+document.getElementById("dAgain").onclick = drawCard;
+document.getElementById("dLearn").onclick = () => {
+  if (drawIdx >= 0 && !learned.has(drawIdx)) { learned.add(drawIdx); saveLearned(); render(); if (learned.size % 10 === 0) confetti(); }
+  drawCard();
+};
+
+// ── 测验 ──
+const quizMask = document.getElementById("quizMask");
+const quizBody = document.getElementById("quizBody");
+let qNo = 0, qScore = 0, qTotal = 10;
+document.getElementById("quizBtn").onclick = () => { qNo = 0; qScore = 0; quizMask.classList.add("show"); nextQuestion(); };
+function nextQuestion() {
+  if (qNo >= qTotal) return showResult();
+  qNo++;
+  const ans = DATA[Math.random() * DATA.length | 0];
+  const opts = [ans];
+  const sameCat = DATA.filter(d => d.c === ans.c && d.n !== ans.n);
+  while (opts.length < 4) {
+    const pool = sameCat.length >= 3 ? sameCat : DATA;
+    const pick = pool[Math.random() * pool.length | 0];
+    if (!opts.includes(pick)) opts.push(pick);
+  }
+  opts.sort(() => Math.random() - 0.5);
+  quizBody.innerHTML = `
+    <div class="quiz-meta"><span>第 ${qNo} / ${qTotal} 题</span><span>得分 ${qScore}</span></div>
+    <div class="quiz-q">『${ans.s}』<br>—— 这描述的是哪个概念？</div>
+    ${opts.map(o => `<button class="quiz-opt" data-n="${o.n}">${o.i} ${o.n}<span style="color:var(--muted);font-size:12px">（${o.e}）</span></button>`).join("")}
+    <div class="quiz-fb" id="quizFb"></div>`;
+  quizBody.querySelectorAll(".quiz-opt").forEach(btn => btn.onclick = () => {
+    quizBody.querySelectorAll(".quiz-opt").forEach(b => {
+      b.disabled = true;
+      if (b.dataset.n === ans.n) b.classList.add("right");
+    });
+    const fb = document.getElementById("quizFb");
+    if (btn.dataset.n === ans.n) {
+      qScore++;
+      fb.textContent = ["✅ 答对了，有点东西！", "✅ 正确！机器人浓度上升", "✅ 漂亮！", "✅ 稳！"][Math.random() * 4 | 0];
+      fb.style.color = "var(--accent2)";
+    } else {
+      btn.classList.add("wrong");
+      fb.textContent = `❌ 正确答案是「${ans.n}」，去卡片区复习一下吧`;
+      fb.style.color = "var(--pink)";
+    }
+    setTimeout(nextQuestion, 1400);
+  });
+}
+function showResult() {
+  const msg = qScore >= 9 ? "🏆 机器人学神！这套题对你来说太简单了" :
+    qScore >= 7 ? "🎉 很强！已经超过 90% 的“机器人爱好者”" :
+    qScore >= 5 ? "👍 及格了，再刷刷卡片冲高分" : "📚 没事，去翻翻卡片，知识它会自己进脑子的";
+  if (qScore >= 7) confetti();
+  quizBody.innerHTML = `
+    <div style="text-align:center;padding:18px 0">
+      <div style="font-size:56px">${qScore >= 7 ? "🏆" : qScore >= 5 ? "👍" : "📚"}</div>
+      <h2 style="margin:12px 0">${qScore} / ${qTotal}</h2>
+      <p style="color:var(--muted);line-height:1.7">${msg}</p>
+      <div class="m-row">
+        <button class="btn btn-quiz" id="quizAgain">🔄 再来一轮</button>
+        <button class="btn btn-draw" id="quizExit">返回卡片</button>
+      </div>
+    </div>`;
+  document.getElementById("quizAgain").onclick = () => { qNo = 0; qScore = 0; nextQuestion(); };
+  document.getElementById("quizExit").onclick = () => quizMask.classList.remove("show");
+}
+
+// ── 弹窗关闭 ──
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove("show"));
+document.querySelectorAll(".modal-mask").forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove("show"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal-mask").forEach(m => m.classList.remove("show")); });
+
+render();
+</script>
+</body>
+</html>
